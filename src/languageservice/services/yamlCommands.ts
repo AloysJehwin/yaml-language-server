@@ -8,6 +8,11 @@ import { YamlCommands } from '../../commands.js';
 import type { CommandExecutor } from '../../languageserver/commandExecutor.js';
 import { URI } from 'vscode-uri';
 
+/**
+ * URI scheme of the schema documents opened by the JumpToSchema command. The fragment holds the schema's own URI.
+ */
+export const JSON_SCHEMA_CONTENT_SCHEME = 'json-schema';
+
 export function registerCommands(commandExecutor: CommandExecutor, connection: Connection): void {
   commandExecutor.registerCommand(YamlCommands.JUMP_TO_SCHEMA, async (uri: string) => {
     if (!uri) {
@@ -28,7 +33,7 @@ export function registerCommands(commandExecutor: CommandExecutor, connection: C
       // if uri points to local file of its a windows path
       const origUri = URI.parse(uri);
       const customUri = URI.from({
-        scheme: 'json-schema',
+        scheme: JSON_SCHEMA_CONTENT_SCHEME,
         authority: origUri.authority,
         path: origUri.path.endsWith('.json') ? origUri.path : origUri.path + '.json',
         fragment: uri,

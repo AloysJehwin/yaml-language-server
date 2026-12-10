@@ -9,7 +9,7 @@ import { RequestHandlers } from './languageserver/handlers/requestHandlers.js';
 import { SettingsHandler } from './languageserver/handlers/settingsHandlers.js';
 import { ValidationHandler } from './languageserver/handlers/validationHandlers.js';
 import { WorkspaceHandlers } from './languageserver/handlers/workspaceHandlers.js';
-import { registerCommands } from './languageservice/services/yamlCommands.js';
+import { JSON_SCHEMA_CONTENT_SCHEME, registerCommands } from './languageservice/services/yamlCommands.js';
 import type { Telemetry } from './languageservice/telemetry.js';
 import { workspaceFoldersChanged } from './languageservice/utils/paths.js';
 import type { LanguageService, SchemaRequestService, WorkspaceContextService } from './languageservice/yamlLanguageService.js';
@@ -128,6 +128,9 @@ export class YAMLServerInit {
             changeNotifications: true,
             supported: true,
           },
+          textDocumentContent: {
+            schemes: [JSON_SCHEMA_CONTENT_SCHEME],
+          },
         },
       },
     };
@@ -148,7 +151,7 @@ export class YAMLServerInit {
     this.languageHandler.registerHandlers();
     new NotificationHandlers(this.connection, this.languageService, this.yamlSettings, this.settingsHandler).registerHandlers();
     new RequestHandlers(this.connection, this.languageService).registerHandlers();
-    new WorkspaceHandlers(this.connection, commandExecutor).registerHandlers();
+    new WorkspaceHandlers(this.connection, commandExecutor, this.schemaRequestService).registerHandlers();
   }
 
   start(): void {
